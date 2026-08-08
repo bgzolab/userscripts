@@ -1,31 +1,24 @@
-This is a repo to backup my scripts. 
-
-The released only package tampermonkey scripts.
+This is a repo stored userscripts exported by tampermonkey.
 
 ## Quick Start
 
 ### Usage
 
-Download release package via: https://github.com/bGZo/userscripts/releases.
-
-Then import zip file in tampermonkey.
-
-They should work well.
+1. Download package in release. 
+2. Import zip file in tampermonkey.
+3. Enjoy.
 
 
 ## Maintenance
 
 ### Backup
 
-```shell
-unzip ~/Downloads/tampermonkey-backup-chrome-XXX.zip -d ~/workspace/userscripts/tampermonkey-temp/
-rsync -avz --progress --delete ./tampermonkey-temp ./tampermonkey
-rm -rf ./tampermonkey-temp
-```
-
-#### Package
+Backup your tampermonkey scripts, commit and push to the `tampermonkey` branch:
 
 ```shell
-zip -r tampermonkey-backup-github.zip tampermonkey/
+# export your scripts from Tampermonkey dashboard as a zip, e.g. tampermonkey-backup-chrome-XXX.zip
+./backup.sh ~/Downloads/tampermonkey-backup-chrome-XXX.zip
+git push
 ```
 
+`backup.sh` extracts the zip into `tampermonkey/`, commits and lets you push the changes.
