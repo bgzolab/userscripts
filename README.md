@@ -1,31 +1,15 @@
-This is a repo to backup my scripts. 
+# Userscripts
 
-The released only package tampermonkey scripts.
+Repo to backup my scripts.
 
-## Quick Start
+## Layout
 
-### Usage
-
-Download release package via: https://github.com/bGZo/userscripts/releases.
-
-Then import zip file in tampermonkey.
-
-They should work well.
-
-
-## Maintenance
-
-### Backup
-
-```shell
-unzip ~/Downloads/tampermonkey-backup-chrome-XXX.zip -d ~/workspace/userscripts/tampermonkey-temp/
-rsync -avz --progress --delete ./tampermonkey-temp ./tampermonkey
-rm -rf ./tampermonkey-temp
+```
+bin/       Globally visible commands. Registered into PATH by bashrc.
+src/       All other scripts, classified by language.
+  javascript/
+  python/
 ```
 
-#### Package
-
-```shell
-zip -r tampermonkey-backup-github.zip tampermonkey/
-```
-
+- `bin/` holds executable commands that are meant to be run directly from the shell; they are wired up via `bashrc`.
+- `src/` stores the remaining scripts, organized into subdirectories by programming language.
