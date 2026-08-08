@@ -3,11 +3,11 @@
 // @name:zh-CN   知乎增强
 // @name:zh-TW   知乎增強
 // @name:ru      Улучшение Zhihu
-// @version      2.3.15
+// @version      2.3.25
 // @author       X.I.U
 // @description  A more personalized Zhihu experience~
-// @description:zh-CN  屏蔽指定类别（视频、盐选、文章、想法、关注[赞同了XX/关注了XX]等等）、屏蔽用户、屏蔽关键词、默认收起回答、快捷收起回答/评论（左键两侧）、快捷回到顶部（右键两侧）、区分问题文章、移除高亮链接、净化搜索热门、净化标题消息、展开问题描述、显示问题作者、默认高清原图（无水印）、置顶显示时间、完整问题时间、直达问题按钮、默认站外直链...
-// @description:zh-TW  屏蔽指定類別（視頻、鹽選、文章、想法、關注[贊同了XX/關注了XX]等等）、屏蔽用戶、屏蔽關鍵詞、默認收起回答、快捷收起回答/評論、快捷回到頂部、區分問題文章、移除高亮鏈接、默認高清原圖（無水印）、默認站外直鏈...
+// @description:zh-CN  移除登录弹窗、屏蔽指定类别（视频、盐选、文章、想法、关注[赞同/关注了XX]等）、屏蔽低赞/低评回答、屏蔽用户、屏蔽关键词、默认收起回答、快捷收起回答/评论（左键两侧）、快捷回到顶部（右键两侧）、区分问题文章、移除高亮链接、净化搜索热门、净化标题消息、展开问题描述、显示问题作者、默认高清原图（无水印）、置顶显示时间、完整问题时间、直达问题按钮、默认站外直链...
+// @description:zh-TW  移除登錄彈窗、屏蔽指定類別（視頻、鹽選、文章、想法、關注[贊同/關注了XX]等）、屏蔽低贊/低評回答、屏蔽用戶、屏蔽關鍵詞、默認收起回答、快捷收起回答/評論、快捷回到頂部、區分問題文章、移除高亮鏈接、默認高清原圖（無水印）、默認站外直鏈...
 // @description:ru  Более персонализированный опыт пользования сайтом Zhihu~
 // @match        *://www.zhihu.com/*
 // @match        *://zhuanlan.zhihu.com/*
@@ -38,6 +38,13 @@ var menu_ALL = [
     ['menu_collapsedAnswer', '一键收起回答/评论', '一键收起回答/评论', true],
     ['menu_collapsedNowAnswer', '快捷收起回答/评论 (点击两侧空白处)', '快捷收起回答/评论', true],
     ['menu_backToTop', '快捷回到顶部 (右键两侧空白处)', '快捷回到顶部', true],
+    ['menu_blockLowCount', '屏蔽低赞低评', '设置要屏蔽 低于多少赞同/评价 的回答（默认不需要留空即可）<br/>（例如设置 0 则无人赞同/评价的回答会被屏蔽<br/>（例如设置 20 则赞同/评价数量低于 20 的回答会被屏蔽<br/>（修改后，后续加载的回答会立即生效，但不影响当前网页已有内容', ''],
+    ['menu_blockLowUpvoteCount', '最低赞同数 [首页]', '最低赞同数（首页）', ''],
+    ['menu_blockLowCommentCount', '最低评价数 [首页]', '最低评价数（首页）', ''],
+    ['menu_blockLowUpvoteCountQuestion', '最低赞同数 [问题页]', '最低赞同数（问题页）', ''],
+    ['menu_blockLowCommentCountQuestion', '最低评价数 [问题页]', '最低评价数（问题页）', ''],
+    ['menu_blockLowUpvoteCountFollow', '最低赞同数 [关注页]', '最低赞同数（关注页）', ''],
+    ['menu_blockLowCommentCountFollow', '最低评价数 [关注页]', '最低评价数（关注页）', ''],
     ['menu_blockUsers', '屏蔽指定用户', '屏蔽指定用户', true],
     ['menu_customBlockUsers', '自定义屏蔽用户', '自定义屏蔽用户', ['故事档案局', '盐选推荐', '盐选科普', '盐选成长计划', '知乎盐选会员', '知乎盐选创作者', '盐选心理', '盐选健康必修课', '盐选奇妙物语', '盐选生活馆', '盐选职场', '盐选文学甄选', '盐选作者小管家', '盐选博物馆', '盐选点金', '盐选测评室', '盐选科技前沿', '盐选会员精品']],
     ['menu_blockKeywords', '屏蔽指定关键词', '屏蔽指定关键词', true],
@@ -75,7 +82,12 @@ function registerMenuCommand() {
     }
     for (let i=0;i<menu_ALL.length;i++){ // 循环注册脚本菜单
         menu_ALL[i][3] = GM_getValue(menu_ALL[i][0]);
-        if (menu_ALL[i][0] === 'menu_customBlockUsers') { // 只有 [屏蔽指定用户] 启用时，才注册菜单 [自定义屏蔽用户]
+        if (menu_ALL[i][0] === 'menu_blockLowCount') {
+            menu_ID[i] = GM_registerMenuCommand(`#️⃣ ${menu_ALL[i][1]}`, function(){menu_setting('checkbox', menu_ALL[i][1], menu_ALL[i][2], true, [menu_ALL[i+1], menu_ALL[i+2], menu_ALL[i+3], menu_ALL[i+4], menu_ALL[i+5], menu_ALL[i+6]])});
+            //menu_ID[i] = GM_registerMenuCommand(`#️⃣ ${menu_ALL[i][1]}`, function(){customBlockLowCount(menu_ALL[i][0],'设置要屏蔽 低于多少赞同 的回答？\n（例如设置 50 则赞同数低于 50 的回答会被屏蔽\n（目前该功能适用于 首页信息流、问题页\n（点击 [确定] 修改后，后续加载的回答会立即生效，不影响当前已有\n（如不需要请留空并直接点击 [确定] 即可')});
+        //} else if (menu_ALL[i][0] === 'menu_blockLowCommentCount') {
+            //menu_ID[i] = GM_registerMenuCommand(`#️⃣ ${menu_ALL[i][1]}`, function(){customBlockLowCount(menu_ALL[i][0],'设置要屏蔽 低于多少评价 的回答？\n（例如设置 20 则评价数低于 20 的回答会被屏蔽\n（目前该功能适用于 首页信息流、问题页\n（点击 [确定] 修改后，后续加载的回答会立即生效，不影响当前已有\n（如不需要请留空并直接点击 [确定] 即可')});
+        } else if (menu_ALL[i][0] === 'menu_customBlockUsers') { // 只有 [屏蔽指定用户] 启用时，才注册菜单 [自定义屏蔽用户]
             if (menu_value('menu_blockUsers')) menu_ID[i] = GM_registerMenuCommand(`#️⃣ ${menu_ALL[i][1]}`, function(){customBlockUsers()});
         } else if (menu_ALL[i][0] === 'menu_customBlockKeywords') { // 只有 [屏蔽指定关键词] 启用时，才注册菜单 [自定义屏蔽关键词]
             if (menu_value('menu_blockKeywords')) menu_ID[i] = GM_registerMenuCommand(`#️⃣ ${menu_ALL[i][1]}`, function(){customBlockKeywords()});
@@ -83,7 +95,7 @@ function registerMenuCommand() {
             if (menu_value('menu_blockKeywords')) menu_ID[i] = GM_registerMenuCommand(`${menu_ALL[i][3]?'✅':'❌'} ${menu_ALL[i][1]}`, function(){menu_switch(`${menu_ALL[i][3]}`,`${menu_ALL[i][0]}`,`${menu_ALL[i][2]}`)});
         } else if (menu_ALL[i][0] === 'menu_blockType') { // 屏蔽指定类别 使用单独的设置界面
             menu_ID[i] = GM_registerMenuCommand(`#️⃣ ${menu_ALL[i][1]}`, function(){menu_setting('checkbox', menu_ALL[i][1], menu_ALL[i][2], true, [menu_ALL[i+1], menu_ALL[i+2], menu_ALL[i+3], menu_ALL[i+4], menu_ALL[i+5], menu_ALL[i+6], menu_ALL[i+7], menu_ALL[i+8], menu_ALL[i+9]])});
-        } else if (menu_ALL[i][0].indexOf('menu_blockType') == -1 && menu_ALL[i][0] != 'menu_blockYanXuan') { // 排除使用单独设置界面的 屏蔽指定类别 项
+        } else if (menu_ALL[i][0].indexOf('menu_blockType') == -1 && menu_ALL[i][0] != 'menu_blockYanXuan' && menu_ALL[i][0].indexOf('menu_blockLow') == -1) { // 排除使用单独设置界面的 屏蔽指定类别 项
             menu_ID[i] = GM_registerMenuCommand(`${menu_ALL[i][3]?'✅':'❌'} ${menu_ALL[i][1]}`, function(){menu_switch(`${menu_ALL[i][3]}`,`${menu_ALL[i][0]}`,`${menu_ALL[i][2]}`)});
         }
     }
@@ -122,8 +134,10 @@ function menu_setting(type, title, tips, line, menu) {
 .zhihuE_SettingRoot .zhihuE_SettingHeader {padding: 10px 20px;color: #fff;font-weight: bold;background-color: #3994ff;border-radius: 3px 3px 0 0;}
 .zhihuE_SettingRoot .zhihuE_SettingMain {padding: 10px 20px;border-radius: 0 0 3px 3px;}
 .zhihuE_SettingHeader span {float: right;cursor: pointer;}
-.zhihuE_SettingMain input {margin: 10px 6px 10px 0;cursor: pointer;vertical-align:middle}
-.zhihuE_SettingMain label {margin-right: 20px;user-select: none;cursor: pointer;vertical-align:middle}
+.zhihuE_SettingMain input {margin: 10px 6px 10px 0;vertical-align:middle;}
+.zhihuE_SettingMain input[type=text] {margin: 5px 6px 5px 0;padding-block: 0;}
+.zhihuE_SettingMain input[name=zhihuE_Setting_Checkbox] {cursor: pointer;}
+.zhihuE_SettingMain label {margin-right: 20px;user-select: none;cursor: pointer;vertical-align:middle;}
 .zhihuE_SettingMain hr {border: 0.5px solid #f4f4f4;}
 [data-theme="dark"] .zhihuE_SettingRoot {color: #adbac7;background-color: #343A44;}
 [data-theme="dark"] .zhihuE_SettingHeader {color: #d0d0d0;background-color: #2D333B;}
@@ -133,22 +147,30 @@ function menu_setting(type, title, tips, line, menu) {
             <div class="zhihuE_SettingMain"><p>${tips}</p><hr>`
     if (line) _br = '<br>'
     for (let i=0; i<menu.length; i++) {
-        if (GM_getValue(menu[i][0])) {
-            _html += `<label><input name="zhihuE_Setting" type="checkbox" value="${menu[i][0]}" checked="checked">${menu[i][1]}</label>${_br}`
+        if (menu[i][0].indexOf('menu_blockLow') === 0) {
+            _html += `<label>${menu[i][1]}：<input name="${menu[i][0]}" type="text" oninput="value=value.replace(/[^\\d]/g,'')" value="${GM_getValue(menu[i][0])}" style="width: 50px;"></label>${_br}`
+        } else if (GM_getValue(menu[i][0])) {
+            _html += `<label><input name="zhihuE_Setting_Checkbox" type="checkbox" value="${menu[i][0]}" checked="checked">${menu[i][1]}</label>${_br}`
         } else {
-            _html += `<label><input name="zhihuE_Setting" type="checkbox" value="${menu[i][0]}">${menu[i][1]}</label>${_br}`
+            _html += `<label><input name="zhihuE_Setting_Checkbox" type="checkbox" value="${menu[i][0]}">${menu[i][1]}</label>${_br}`
         }
     }
     _html += `</div></div></div>`
     document.body.insertAdjacentHTML('beforeend', _html); // 插入网页末尾
     setTimeout(function() { // 延迟 100 毫秒，避免太快
+        const doc = document.querySelector('.zhihuE_SettingBackdrop_1');
+        if (!doc) return
         // 关闭按钮 点击事件
-        document.querySelector('.zhihuE_SettingClose').onclick = function(){this.parentElement.parentElement.parentElement.remove();document.querySelector('.zhihuE_SettingStyle').remove();}
+        doc.querySelector('.zhihuE_SettingClose').onclick = function(){this.parentElement.parentElement.parentElement.remove();document.querySelector('.zhihuE_SettingStyle').remove();}
         // 点击周围空白处 = 点击关闭按钮
-        document.querySelector('.zhihuE_SettingBackdrop_2').onclick = function(event){if (event.target == this) {document.querySelector('.zhihuE_SettingClose').click();};}
+        doc.querySelector('.zhihuE_SettingBackdrop_2').onclick = function(event){if (event.target == this) {document.querySelector('.zhihuE_SettingClose').click();};}
         // 复选框 点击事件
-        document.getElementsByName('zhihuE_Setting').forEach(function (checkBox) {
-            checkBox.addEventListener('click', function(){if (this.checked) {GM_setValue(this.value, true);} else {GM_setValue(this.value, false);}});
+        doc.querySelectorAll('input[name=zhihuE_Setting_Checkbox]').forEach(function (checkBox) {
+            checkBox.addEventListener('click', function(){if (this.checked) {console.log('this.value',true);GM_setValue(this.value, true);} else {console.log('this.value',false);GM_setValue(this.value, false);}});
+        })
+        // 输入框 变化事件
+        doc.querySelectorAll('input[type=text]').forEach(function (checkBox) {
+            checkBox.onchange = function(){GM_setValue(this.name, this.value);};
         })
     }, 100)
 }
@@ -425,6 +447,71 @@ function isElementInViewport_(el) {
 }
 
 
+// 屏蔽低赞/低评回答
+function blockLowCount(type) {
+    switch(type) {
+        case 'index':
+            blockLowCount_('.Card.TopstoryItem.TopstoryItem-isRecommend', 'Card TopstoryItem TopstoryItem-isRecommend', 'menu_blockLowUpvoteCount', 'menu_blockLowCommentCount');
+            break;
+        case 'follow':
+            blockLowCount_('.Card.TopstoryItem.TopstoryItem-isFollow', 'Card TopstoryItem TopstoryItem-isFollow', 'menu_blockLowUpvoteCountFollow', 'menu_blockLowCommentCountFollow');
+            break;
+        case 'question':
+            blockLowCount_('.List-item', 'List-item', 'menu_blockLowUpvoteCountQuestion', 'menu_blockLowCommentCountQuestion');
+            break;
+    }
+
+
+    function blockLowCount_(className1, className2, menuUpvote, menuComment) {
+        // 前几条因为是直接加载的，而不是动态插入网页的，所以需要单独判断
+        function blockLowCount_now() {
+            document.querySelectorAll(className1).forEach(function(item1){
+                blockLowCount_1(item1,menuUpvote,'meta[itemprop=upvoteCount]');
+                blockLowCount_1(item1,menuComment,'meta[itemprop=commentCount]');
+            })
+        }
+
+        blockLowCount_now();
+        window.addEventListener('urlchange', function(){
+            setTimeout(blockLowCount_now, 1000); // 网页 URL 变化后再次执行
+        })
+
+        // 这个是监听网页插入事件，用来判断后续网页动态插入的元素
+        const callback = (mutationsList, observer) => {
+            for (const mutation of mutationsList) {
+                for (const target of mutation.addedNodes) {
+                    if (target.nodeType != 1) return
+                    if (target.className === className2) {
+                        blockLowCount_1(target,menuUpvote,'meta[itemprop=upvoteCount]');
+                        blockLowCount_1(target,menuComment,'meta[itemprop=commentCount]');
+                    }
+                }
+            }
+        };
+        const observer = new MutationObserver(callback);
+        observer.observe(document, { childList: true, subtree: true });
+    }
+
+
+    function blockLowCount_1(item1, menu, css) {
+        if (GM_getValue(menu)) {
+            let item = item1.querySelector(css);
+            //console.log(item)
+            if (item && item.content && Number(item.content) < Number(GM_getValue(menu))) {
+                if (menu.indexOf('Upvote') !== -1) {
+                    console.log('已屏蔽低赞回答：', item.content + '<' + GM_getValue(menu), item1, type);
+                } else {
+                    console.log('已屏蔽低评回答：', item.content + '<' + GM_getValue(menu), item1, type);
+                }
+                item1.hidden = true;
+                item1.style.display = 'none';
+            }
+        }
+    }
+}
+
+
+
 // 自定义屏蔽用户
 function customBlockUsers() {
     let nowBlockUsers = '';
@@ -448,6 +535,9 @@ function blockUsers(type) {
     switch(type) {
         case 'index':
             blockUsers_('.Card.TopstoryItem.TopstoryItem-isRecommend', 'Card TopstoryItem TopstoryItem-isRecommend');
+            break;
+        case 'follow':
+            blockUsers_('.Card.TopstoryItem.TopstoryItem-isFollow', 'Card TopstoryItem TopstoryItem-isFollow');
             break;
         case 'question':
             blockUsers_question();
@@ -1186,6 +1276,38 @@ function questionRichTextMore() {
     if (button) button.click()
 }
 
+// 移除登录弹窗
+function removeLogin() {
+    const removeLoginModal = (mutationsList, observer) => {
+        for (const mutation of mutationsList) {
+            for (const target of mutation.addedNodes) {
+                if (target.nodeType != 1) return
+                if (target.querySelector('.signFlowModal')) {
+                    let button = target.querySelector('.Button.Modal-closeButton.Button--plain');
+                    if (button) button.click();
+                } else if (getXpath('//button[text()="立即登录/注册"]',target)) {
+                    target.remove();
+                }
+            }
+        }
+    };
+
+    // 未登录时才会监听并移除登录弹窗
+    if(location.hostname === 'zhuanlan.zhihu.com') { // 如果是文章页
+        if (!document.querySelector('.ColumnPageHeader-profile>.AppHeader-menu')) { // 未登录
+            const observer = new MutationObserver(removeLoginModal);
+            observer.observe(document, { childList: true, subtree: true });
+            if (getXpath('//button[text()="登录/注册"]')) getXpath('//button[text()="登录/注册"]').outerHTML = '<a class="Button AppHeader-login Button--blue" href="https://www.zhihu.com/signin" target="_blank">登录/注册</a>'; // [登录] 按钮跳转至登录页面
+        }
+    } else { // 不是文章页
+        if (!document.querySelector('.AppHeader-profile>.AppHeader-menu')) { // 未登录
+            const observer = new MutationObserver(removeLoginModal);
+            observer.observe(document, { childList: true, subtree: true });
+            document.lastElementChild.appendChild(document.createElement('style')).textContent = '.Question-mainColumnLogin, button.AppHeader-login {display: none !important;}'; // 屏蔽问题页中间的登录提示
+            if (getXpath('//button[text()="登录/注册"]')) getXpath('//button[text()="登录/注册"]').outerHTML = '<a class="Button AppHeader-login Button--blue" href="https://www.zhihu.com/signin" target="_blank">登录/注册</a>'; // [登录] 按钮跳转至登录页面
+        }
+    }
+}
 
 // 净化标题消息
 function cleanTitles() {
@@ -1312,7 +1434,7 @@ function question_author() {
 function topTime_(css, classs) {
     document.querySelectorAll(css).forEach(function(_this) {
         let t = _this.querySelector('.ContentItem-time'); if (!t) return
-        if (!(t.classList.contains('full')) && t.querySelector('span') && t.querySelector('span').textContent != null) {
+        if (!(t.classList.contains('full')) && t.querySelector('a') && t.querySelector('a').textContent != null) {
             // 完整显示时间
             topTime_allTime(t)
             // 发布时间置顶
@@ -1345,10 +1467,10 @@ function topTime_post() {
 // 完整显示时间
 function topTime_allTime(t) {
     if (t.textContent.indexOf('发布于') > -1 && t.textContent.indexOf('编辑于') == -1) {
-        t.querySelector('span').textContent = (t.querySelector('span').dataset.tooltip);
+        t.querySelector('a').textContent = (t.querySelector('a').dataset.tooltip);
         t.classList.add('full');
     } else if (t.textContent.indexOf('发布于') == -1 && t.textContent.indexOf('编辑于') > -1) {
-        t.querySelector('span').textContent = (t.querySelector('span').dataset.tooltip) + ' ，' + (t.querySelector('span').textContent);
+        t.querySelector('a').textContent = (t.querySelector('a').dataset.tooltip) + ' ，' + (t.querySelector('a').textContent);
         t.classList.add('full');
     }
 }
@@ -1461,49 +1583,32 @@ function blockHotOther() {
     block();
 }
 
+// 将关注/推荐/热榜/专栏的选项去掉默认的点击事件改成静态链接（针对首页互相切换（知乎这里切换是动态加载的），为了避免功能交叉混乱
+// 针对所有页面
+function switchHome() {
+    document.querySelectorAll('header.AppHeader nav').forEach((a)=>{a.outerHTML = a.outerHTML;})
+}
+// 针对首页几个页面
+function switchHomeRecommend() {
+    document.querySelectorAll('header.AppHeader nav>a:not([target])[href="https://www.zhihu.com/"]').forEach((a)=>{a.addEventListener('click', function(e){e.preventDefault();document.cookie='tst=r; expires=Thu, 18 Dec 2099 12:00:00 GMT; domain=.zhihu.com; path=/';location.href=this.href;return false;})})
+}
 
 (function() {
     if (window.onurlchange === undefined) {addUrlChangeEvent();} // Tampermonkey v4.11 版本添加的 onurlchange 事件 grant，可以监控 pjax 等网页的 URL 变化
-    window.addEventListener('urlchange', function(){ // 针对的是从单个回答页跳转到完整回答页时
-        if (location.pathname.indexOf('question') > -1 && location.pathname.indexOf('waiting') === -1 && location.pathname.indexOf('/answer/') === -1) { //       回答页 //
-            setTimeout(function(){
-                collapsedNowAnswer('.QuestionPage'); //                        收起当前回答 + 快捷返回顶部
-                collapsedNowAnswer('.Question-main'); //                       收起当前回答 + 快捷返回顶部
-                questionRichTextMore(); //                                     展开问题描述
-                blockUsers('question'); //                                     屏蔽指定用户
-                blockYanXuan(); //                                             屏蔽盐选内容
-            }, 300);
-        } else if (location.pathname == '/') { // 推荐
-            setTimeout(()=>{
-                blockUsers('index'); //                                        屏蔽指定用户
-                blockKeywords('index'); //                                     屏蔽指定关键词
-                blockType(); //                                                屏蔽指定类别（视频/文章等）
-            }, 500);
-        } else if (location.pathname == '/hot') { // 热榜
-            setTimeout(()=>{
-                blockKeywords('index'); //                                     屏蔽指定关键词
-                blockHotOther(); //                                            移除热播杂项
-            }, 500);
-        } else if (location.pathname == '/follow') { // 关注
-            setTimeout(()=>{
-                blockKeywords('follow'); //                                    屏蔽指定关键词
-                blockType(); //                                                屏蔽指定类别（视频/文章等）
-                blockType('follow'); //                                        屏蔽指定类别（赞同了XX/关注了XX等）
-            }, 500);
-        }
-    })
 
+    removeLogin(); // 移除登录弹窗，Violentmonkey 不能延迟执行这个
     cleanTitles(); // 净化标题消息，不能延迟执行
     // Violentmonkey 比 Tampermonkey 加载更早，会导致一些元素还没加载，因此需要延迟一会儿
     // Tampermonkey 4.18.0 版本可能需要延迟一会执行
     if (GM_info.scriptHandler === 'Violentmonkey' || (GM_info.scriptHandler === 'Tampermonkey' && parseFloat(GM_info.version.slice(0,4)) >= 4.18)) {
-        setTimeout(start, 300);
+        setTimeout(start, 200);
     } else {
         start();
     }
 
     function start(){
-        cleanHighlightLink(); //                                              移除高亮链接
+        switchHome(); // 将关注/推荐/热榜/专栏的选项去掉默认的点击事件改成静态链接（针对首页互相切换（知乎这里切换是动态加载的），为了避免功能交叉混乱
+        cleanHighlightLink(); //                                               移除高亮链接
         originalPic();directLink(); // 先立即执行一次
         setInterval(originalPic,500); //                                       默认高清原图（无水印）
         setInterval(directLink, 500); //                                       默认站外直链
@@ -1520,6 +1625,11 @@ function blockHotOther() {
                 collapsedNowAnswer('.QuestionPage'); //                        收起当前回答 + 快捷返回顶部
                 collapsedNowAnswer('.Question-main'); //                       收起当前回答 + 快捷返回顶部
                 questionRichTextMore(); //                                     展开问题描述
+                if (location.pathname.indexOf('answer') == -1) { //  问题页而不是回答页
+                    blockLowCount('question'); //                              屏蔽低赞/低评回答
+                } else { // 将回答页的的查看全部回答选项去掉默认的点击事件改成静态链接，为了避免功能交叉混乱
+                    document.querySelectorAll('div.Card.ViewAll>a').forEach((a)=>{a.outerHTML = a.outerHTML;})
+                }
                 blockUsers('question'); //                                     屏蔽指定用户
                 blockYanXuan(); //                                             屏蔽盐选内容
                 blockType('question'); //                                      屏蔽指定类别（视频/文章等）
@@ -1587,29 +1697,33 @@ function blockHotOther() {
             backToTop('main[role=main]'); //                                   快捷返回顶部
             setInterval(function(){topTime_('.ContentItem.PinItem', 'ContentItem-meta')}, 300); // 置顶显示时间
 
-        } else { //                                                     首页 //
+        } else if (['/','/hot','/follow','/column-square','/ring-feeds'].indexOf(location.pathname) !== -1) { //    首页 //
+            switchHomeRecommend(); // 针对首页推荐
             // 解决屏蔽类别后，因为首页信息流太少而没有滚动条导致无法加载更多内容的问题
             document.lastElementChild.appendChild(document.createElement('style')).textContent = '.Topstory-container {min-height: 1500px;}';
             if (menu_value('menu_blockTypeVideo')) document.lastChild.appendChild(document.createElement('style')).textContent = `.Card .ZVideoItem-video, nav.TopstoryTabs > a[aria-controls="Topstory-zvideo"] {display: none !important;}`;
 
             collapsedNowAnswer('main div'); //                                 收起当前回答 + 快捷返回顶部
             collapsedNowAnswer('.Topstory-container'); //                      收起当前回答 + 快捷返回顶部
-            setInterval(function(){topTime_('.TopstoryItem', 'ContentItem-meta')}, 300); // 置顶显示时间
-            addTypeTips(); //                                                  区分问题文章
-            addToQuestion(); //                                                直达问题按钮
-            if (location.pathname == '/') { // 推荐
-                blockUsers('index'); //                                        屏蔽指定用户
-                blockKeywords('index'); //                                     屏蔽指定关键词
-                blockType(); //                                                屏蔽指定类别（视频/文章等）
-            } else if (location.pathname == '/hot') { // 热榜
-                blockKeywords('index'); //                                     屏蔽指定关键词
-                blockHotOther(); //                                            屏蔽热榜杂项
-            } else if (location.pathname == '/follow') { // 关注
-                blockKeywords('follow'); //                                    屏蔽指定关键词
-                blockType(); //                                                屏蔽指定类别（视频/文章等）
-                blockType('follow'); //                                        屏蔽指定类别（赞同了XX/关注了XX等）
-            } else {
-                blockUsers();
+            if (location.pathname !== '/column-square'){ // 不是首页 - 专栏时
+                setInterval(function(){topTime_('.TopstoryItem', 'ContentItem-meta')}, 300); // 置顶显示时间
+                addTypeTips(); //                                                  区分问题文章
+                addToQuestion(); //                                                直达问题按钮
+                if (location.pathname == '/') { // 推荐
+                    blockLowCount('index'); //                                     屏蔽低赞/低评回答
+                    blockUsers('index'); //                                        屏蔽指定用户
+                    blockKeywords('index'); //                                     屏蔽指定关键词
+                    blockType(); //                                                屏蔽指定类别（视频/文章等）
+                } else if (location.pathname == '/hot') { // 热榜
+                    blockKeywords('index'); //                                     屏蔽指定关键词
+                    blockHotOther(); //                                            屏蔽热榜杂项
+                } else if (location.pathname == '/follow') { // 关注
+                    blockLowCount('follow'); //                                    屏蔽低赞/低评回答
+                    blockUsers('follow'); //                                       屏蔽指定用户
+                    blockKeywords('follow'); //                                    屏蔽指定关键词
+                    blockType(); //                                                屏蔽指定类别（视频/文章等）
+                    blockType('follow'); //                                        屏蔽指定类别（赞同了XX/关注了XX等）
+                }
             }
         }
     }

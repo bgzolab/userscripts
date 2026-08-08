@@ -11,7 +11,7 @@
 // @license    GPL-3.0-only
 // @create     2015-11-25
 // @run-at     document-start
-// @version    27.14
+// @version    27.17
 // @connect    baidu.com
 // @connect    google.com
 // @connect    google.com.hk
@@ -49,8 +49,10 @@
 // @home-url2  https://github.com/langren1353/GM_script
 // @homepageURL  https://greasyfork.org/zh-TW/scripts/14178
 // @copyright  2015-2025, AC
-// @lastmodified  2025-04-11
+// @lastmodified  2025-07-12
 // @feedback-url  https://github.com/langren1353/GM_script
+// @note    2025.07-12-V27.17 修复谷歌单双列样式表问题、优化百度样式表；增加less.js资源，避免jsdelivr异常无法加载
+// @note    2025.06-04-V27.15 修复谷歌单列、双列显示问题；修复谷歌使用百度Icon问题
 // @note    2025.04-11-V27.14 修复百度灰度测试导致的重定向判定规则失效问题
 // @note    2025.03-22-V27.13 修复google更新导致多列问题、修复百度翻页问题
 // @note    2025.03-10-V27.12 修复duckduckGO 样式表问题；新增好搜页面双列支持
@@ -122,7 +124,8 @@
 // @resource  BgAutoFit          https://ibaidu.tujidu.com/newcss/BgAutoFit.less?t=27.14
 // @resource  HuaHua-ACDrakMode  https://ibaidu.tujidu.com/newcss/HuaHua-ACDrakMode.less?t=27.14
 // @resource  baiduLiteStyle     https://gitcode.net/-/snippets/1906/raw/master/LiteStyle.css?inline=false
-// @require   https://cdn.jsdelivr.net/npm/less_browser_fix@4.2.2/dist/less.min.js
+// @require   https://unpkg.com/less_browser_fix@4.2.2/dist/less.min.js
+// @require   https://registry.npmmirror.com/less_browser_fix/4.2.2/files/dist/less.min.js
 // @require   https://lib.baomitu.com/vue/3.2.31/vue.runtime.global.prod.min.js
 // @require   https://lf6-cdn-tos.bytecdntp.com/cdn/expire-10-y/vue/3.2.31/vue.runtime.global.prod.min.js
 // @noframes
@@ -703,12 +706,12 @@
 
       return {
         SiteTypeID: 4,
-        MainType: "#rso .g, div[data-micp-id='rso'] .g",
-        FaviconType: ".iUh30",
+        MainType: "#rso .vt6azd, div[data-micp-id='rso'] .vt6azd",
+        FaviconType: ".zReHs",
         FaviconAddTo: "h3",
-        CounterType: "#rso .g h3:not(table h3),._yE>div[class~=_kk] h3",
-        BlockType: ".g h3", // 修复block翻页的问题
-        MultiPageType: ".srg, #rso, div[two-father], #rso>div:not(.g), #kp-wp-tab-overview",
+        CounterType: "#rso .vt6azd h3:not(table h3),._yE>div[class~=_kk] h3",
+        BlockType: ".vt6azd h3", // 修复block翻页的问题
+        MultiPageType: ".srg, #rso, div[two-father], #rso>div:not(.vt6azd), #kp-wp-tab-overview",
         pager: {
           nextLink: "id('pnnext')|id('navbar navcnt nav')//td[span]/following-sibling::td[1]/a|id('nn')/parent::a",
           pageElement: "id('rso')|id('center_col')/style[contains(.,'relative')][id('rso')]",
@@ -1359,12 +1362,16 @@
           .replace(/ - Google Search/, "_百度搜索");
       }
       MyApi.safeGetNodeFunc("head", function() {
-        let linkTarget = document.querySelector("link[type='image/x-icon']") || document.createElement('link');
-        if(!linkTarget.href.includes('baidu')) return
+        let linkTarget = document.querySelector("link[type='image/x-icon']");
+        if(linkTarget && linkTarget.href.includes('baidu')) {
+          return
+        }
+        linkTarget = document.createElement('link')
         linkTarget.type = 'image/x-icon';
         linkTarget.rel = 'shortcut icon';
         linkTarget.href = 'https://www.baidu.com/favicon.ico';
         document.head.appendChild(linkTarget);
+        document.querySelector('link[rel="icon"]').href = 'https://www.baidu.com/favicon.ico'
       })
     }
     removeAdFunc() {
@@ -2454,6 +2461,7 @@
       }
       CONST.saveBlockRule()
       env.stopPropagation();
+      env.preventDefault()
     }
     _getBlockBtnTitle(host) {
       return `点击即可屏蔽 ${ host } 放开，需要在自定义中手动配置放开`;

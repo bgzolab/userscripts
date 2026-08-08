@@ -13,6 +13,8 @@
 // @grant       unsafeWindow
 // @grant       GM_getValue
 // @grant       GM_setValue
+// @downloadURL https://update.greasyfork.org/scripts/39136/%E5%8B%95%E7%95%AB%E7%98%8B%E5%B7%A5%E5%85%B7%E7%AE%B1.user.js
+// @updateURL https://update.greasyfork.org/scripts/39136/%E5%8B%95%E7%95%AB%E7%98%8B%E5%B7%A5%E5%85%B7%E7%AE%B1.meta.js
 // ==/UserScript==
 
 (function () {
